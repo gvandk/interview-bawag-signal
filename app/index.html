@@ -16,8 +16,8 @@
   #play { background: #e6e6e1; min-width: 80px; }
   #year { flex: 1; }
   #yearLabel { font-size: 22px; font-weight: 700; width: 70px; }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 0 24px 24px; }
-  #view, aside { background: #fff; border: 1px solid #e6e6e1; border-radius: 12px; padding: 12px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 0 24px 16px; }
+  #view, aside, .summary { background: #fff; border: 1px solid #e6e6e1; border-radius: 12px; padding: 12px; }
   aside { max-height: 78vh; overflow: auto; }
   svg { width: 100%; height: auto; display: block; }
   circle { cursor: pointer; transition: r .5s, opacity .3s; }
@@ -27,16 +27,33 @@
   .cell-selected { fill: none; stroke: #1d2430; stroke-width: 2px; pointer-events: none; }
   svg text { font-size: 12px; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
   .passage { border-top: 1px solid #e6e6e1; padding: 8px 0; }
+  .excerpt { margin-top: 8px; padding-left: 8px; border-left: 2px solid #e6e6e1; }
   .meta { color: #68707d; font-size: 12px; }
+  .legend { font-size: 12px; color: #68707d; margin: 6px 0 10px; line-height: 1.8; }
+  .star { color: #b87300; margin-left: 2px; }
   .row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 8px; align-items: center; cursor: pointer; padding: 3px 6px; border-radius: 6px; }
   .row.selected { outline: 2px solid #1d2430; background: #f2f4f8; }
   .bar { height: 12px; border-radius: 3px; }
-  mark { background: #ffe58a; padding: 0 1px; }
-  .closest { background: #dbe7ff; }
+  mark { background: #ffe082; border-bottom: 2px solid #9e6b00; padding: 0 2px; border-radius: 2px; color: #1d2430; }
+  mark.second { background: #f0c9e0; border-bottom: 2px dashed #8c3466; }
+  .closest { background: #d6ecfa; border-radius: 2px; color: #1d2430; }
+  .closest-b { background: #fde2d0; border-bottom: 1.5px dashed #b84b00; border-radius: 2px; color: #1d2430; }
   .open { font: inherit; font-size: 12px; margin-top: 4px; cursor: pointer; border: 1px solid #c9ccd3; background: #fff; border-radius: 6px; padding: 2px 8px; }
   dialog { width: min(760px, 92vw); max-height: 85vh; border: 0; border-radius: 12px; padding: 20px 28px; }
   dialog::backdrop { background: rgba(20, 25, 35, .5); }
-  .current { border-left: 3px solid #3566c9; padding-left: 10px; }
+  .current { border-left: 3px solid #0072B2; padding-left: 10px; }
+  .current-b { border-left: 3px dashed #D55E00; padding-left: 10px; }
+  .summary-wrap { padding: 0 24px 24px; }
+  .summary { padding: 16px 20px; }
+  .summary-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+  .summary-head h2 { margin: 0; font-size: 16px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .stat { background: #f7f7f5; border-radius: 8px; padding: 10px 12px; }
+  .stat-val { font-size: 20px; font-weight: 700; line-height: 1.2; }
+  .stat-label { font-size: 12px; font-weight: 600; margin-top: 2px; }
+  .stat-sub { font-size: 12px; color: #68707d; margin-top: 2px; }
+  .summary-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e6e6e1; font-size: 12px; color: #68707d; }
+  .top-speakers { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #1d2430; }
   @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -55,56 +72,164 @@
   <div id="view"></div>
   <aside id="panel"></aside>
 </main>
+<section class="summary-wrap">
+  <div class="summary">
+    <div class="summary-head">
+      <h2>Dataset overview — English ECB Executive Board speeches</h2>
+      <span class="meta">1997-02-07 to 2026-11-30 (30 calendar years) · <span class="star">★</span> ECB President</span>
+    </div>
+    <div class="stats">
+      <div class="stat">
+        <div class="stat-val">2,718</div>
+        <div class="stat-label">English speeches</div>
+        <div class="stat-sub">90.6 / year avg · peak 148 (2017), low 19 (1997)</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">7.8M</div>
+        <div class="stat-label">Total words (7,800,639)</div>
+        <div class="stat-sub">~520 hours of continuous reading</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">2,870</div>
+        <div class="stat-label">Average words per speech</div>
+        <div class="stat-sub">2,604 median · shortest 24, longest 19,606</div>
+      </div>
+      <div class="stat">
+        <div class="stat-val">28</div>
+        <div class="stat-label">Unique speakers</div>
+        <div class="stat-sub">Top 5 account for 35.8% of appearances</div>
+      </div>
+    </div>
+    <div class="summary-foot">
+      <div>
+        <strong>Top 5 speakers:</strong>
+        <span class="top-speakers">
+          <span>Jean-Claude Trichet<span class="star" title="ECB President">★</span> (276)</span>
+          <span>Benoît Cœuré (186)</span>
+          <span>Mario Draghi<span class="star" title="ECB President">★</span> (183)</span>
+          <span>Christine Lagarde<span class="star" title="ECB President">★</span> (178)</span>
+          <span>Yves Mersch (152)</span>
+        </span>
+      </div>
+      <div>
+        Shortest: Isabel Schnabel (24 words, 2024-11-22) · Longest: Willem F. Duisenberg<span class="star" title="ECB President">★</span> (19,606 words, 2000-06-20)
+      </div>
+    </div>
+  </div>
+</section>
 <dialog id="reader"></dialog>
 <script src="data.js"></script>
 <script>
 if (!window.DATA) { document.body.innerHTML = "<p style='padding:24px'>data.js not found. Run build.py and keep both files in one folder.</p>"; throw 0; }
 const D = window.DATA;
-const COLORS = ["#3566c9", "#d9653b", "#2f9e7e", "#8a56b8", "#c2942a", "#c4477a", "#5c7a3c"];
+// Okabe-Ito colorblind-safe categorical palette
+const COLORS = ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#555555"];
+const POS_COLOR = "#0072B2", NEG_COLOR = "#D55E00";
+const PRESIDENTS = /\b(?:Duisenberg|Trichet|Draghi|Lagarde)\b/;
 const TABS = {
   map: ["Topic map", "Each bubble is a topic; colour shows its group. Size = share of that year's text. Close = similar. Press play."],
   life: ["Lifelines", "When each topic was prominent, ordered by its peak year. Darker = more. Click a cell."],
   year: ["Year explorer", "What grew and shrank compared with the three years before."],
-  people: ["Speakers", "What each speaker talks about more (blue) or less (orange) than colleagues in the same years. Click a cell."],
+  people: ["Speakers", "What each speaker talks about more (blue) or less (vermilion) than colleagues in the same years. Click a cell."],
   links: ["Connections", "Lines join topics that unusually often appear in the same speech (the year and its neighbours). Click a topic or a line."]
 };
 const byId = Object.fromEntries(D.topics.map(t => [t.id, t]));
 const state = { tab: "map", year: D.years[D.years.length - 1], topic: null, link: null, person: null };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const isPresident = name => PRESIDENTS.test(String(name));
+const fmtSpeakerHtml = s => String(s).split(",").map(n => {
+  const name = n.trim();
+  return esc(name) + (isPresident(name) ? '<span class="star" title="ECB President">★</span>' : "");
+}).join(", ");
+const fmtSpeakerSvg = name => esc(name) + (isPresident(name) ? '<tspan fill="#b87300"> ★</tspan>' : "");
+const fmtSpeakerPlain = name => String(name) + (isPresident(name) ? " ★" : "");
 const shareOf = (t, y) => t.share[D.years.indexOf(y)] || 0;
 const pct = v => (100 * v).toFixed(1) + "%";
 const color = t => COLORS[t.family % COLORS.length];
 const lastR = {};   // previous bubble sizes, so changes can be animated
 const X = t => 60 + t.x * 880, Y = t => 40 + t.y * 560;
+const SINGLE_LEGEND = '<div class="legend"><mark>key term</mark> · <span class="closest">most relevant sentence</span></div>';
 
-// escape the text and wrap the key terms in <mark>
-function marked(text, words) {
-  if (!words.length) return esc(text);
-  const alt = [...words].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
-  return text.split(new RegExp(`\\b(${alt})\\b`)).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+// escape the text and wrap key terms in <mark> (gold/solid for primary, plum/dashed for secondary)
+function marked(text, words, otherWords = []) {
+  const setA = new Set(words);
+  const setB = new Set(otherWords.filter(w => !setA.has(w)));
+  const all = [...setA, ...setB];
+  if (!all.length) return esc(text);
+  const alt = all.sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return text.split(new RegExp(`\\b(${alt})\\b`)).map((part, i) => {
+    if (i % 2 === 0) return esc(part);
+    return setA.has(part) ? `<mark>${esc(part)}</mark>` : `<mark class="second">${esc(part)}</mark>`;
+  }).join("");
 }
-function highlighted(text, words, closest) {
+function highlighted(text, words, closest, otherWords = [], closestClass = "closest") {
   const at = closest ? text.indexOf(closest) : -1;
-  if (at < 0) return marked(text, words);
-  return marked(text.slice(0, at), words) + `<span class="closest">${marked(closest, words)}</span>` + marked(text.slice(at + closest.length), words);
+  if (at < 0) return marked(text, words, otherWords);
+  return marked(text.slice(0, at), words, otherWords) +
+    `<span class="${closestClass}">${marked(closest, words, otherWords)}</span>` +
+    marked(text.slice(at + closest.length), words, otherWords);
 }
 
 function passage(i) {
   const [date, who, title, text, sid, topic, closest, hits] = D.passages[i];
-  return `<div class="passage"><div class="meta">${esc(date)} · ${esc(who)}<br>${esc(title)}<br>Flagged as <b>${esc(byId[topic].name)}</b></div>${highlighted(text, hits, closest)}<br><button class="open" data-read="${i}">Read whole speech</button></div>`;
+  return `<div class="passage"><div class="meta">${esc(date)} · ${fmtSpeakerHtml(who)}<br>${esc(title)}<br>Flagged as <b>${esc(byId[topic].name)}</b></div>${highlighted(text, hits, closest)}<br><button class="open" data-read="${i}">Read whole speech</button></div>`;
+}
+
+function connectionSpeech(pIdx, qIdx, a, b) {
+  const [date, who, title, textA, , , closestA] = D.passages[pIdx];
+  const [, , , textB, , , closestB] = D.passages[qIdx];
+  return `<div class="passage">
+    <div class="meta">${esc(date)} · ${fmtSpeakerHtml(who)}<br><b>${esc(title)}</b></div>
+    <div class="excerpt">
+      <div class="meta">Flagged as <mark>${esc(a.name)}</mark></div>
+      ${highlighted(textA, a.hits, closestA, b.hits, "closest")}<br>
+      <button class="open" data-read="${pIdx}" data-other="${qIdx}" data-topic-a="${a.id}" data-topic-b="${b.id}">Read in speech</button>
+    </div>
+    <div class="excerpt">
+      <div class="meta">Flagged as <mark class="second">${esc(b.name)}</mark></div>
+      ${highlighted(textB, a.hits, closestB, b.hits, "closest-b")}<br>
+      <button class="open" data-read="${qIdx}" data-other="${pIdx}" data-topic-a="${a.id}" data-topic-b="${b.id}">Read in speech</button>
+    </div>
+  </div>`;
 }
 
 window.SPEECHES = {};
-function readSpeech(i) {
-  const [date, who, title, , sid, topic, closest, , position] = D.passages[i];
+function readSpeech(i, topicA = null, topicB = null, otherIdx = null) {
+  const cur = D.passages[i];
+  const other = otherIdx !== null ? D.passages[otherIdx] : null;
+  const [date, who, title, , sid, topic, closest, , position] = cur;
+  const primary = topicA !== null ? byId[topicA] : byId[topic];
+  const secondary = topicB !== null ? byId[topicB] : null;
+
+  let posA = position, closestA = closest, posB = -1, closestB = "";
+  if (secondary && other) {
+    const entryA = cur[5] === primary.id ? cur : other;
+    const entryB = cur[5] === secondary.id ? cur : other;
+    posA = entryA[8]; closestA = entryA[6];
+    posB = entryB[8]; closestB = entryB[6];
+  }
+
   const show = () => {
-    const words = byId[topic].hits;
+    const wordsA = primary.hits;
+    const wordsB = secondary ? secondary.hits : [];
+    const legend = secondary
+      ? `<div class="legend">
+          <div><mark>${esc(primary.name)}</mark> key terms · <span class="closest">${esc(primary.name)} most relevant sentence</span></div>
+          <div><mark class="second">${esc(secondary.name)}</mark> key terms · <span class="closest-b">${esc(secondary.name)} most relevant sentence</span></div>
+        </div>`
+      : `<div class="legend"><mark>${esc(primary.name)}</mark> key terms · <span class="closest">most relevant sentence</span></div>`;
+    const body = window.SPEECHES[sid].map((item, n) => {
+      const t = Array.isArray(item) ? item[0] : item;
+      let sentence = "", cls = "closest", pClass = "";
+      if (n === posA) { sentence = closestA; cls = "closest"; pClass = "current"; }
+      else if (n === posB) { sentence = closestB; cls = "closest-b"; pClass = "current-b"; }
+      return `<p class="${pClass}"${n === position ? ' data-focus="1"' : ""}>${highlighted(t, wordsA, sentence, wordsB, cls)}</p>`;
+    }).join("");
     $("reader").innerHTML = `<form method="dialog"><button class="open">Close</button></form><h2>${esc(title)}</h2>
-      <p class="meta">${esc(date)} · ${esc(who)} · cleaned text. Yellow: key terms for ${esc(byId[topic].name)}. Blue: the closest sentence.</p>` +
-      window.SPEECHES[sid].map((t, n) => `<p class="${n === position ? "current" : ""}">${highlighted(t, words, n === position ? closest : "")}</p>`).join("");
+      <p class="meta">${esc(date)} · ${fmtSpeakerHtml(who)} · cleaned text</p>${legend}${body}`;
     $("reader").showModal();
-    $("reader").querySelector(".current")?.scrollIntoView({ block: "center" });
+    $("reader").querySelector("[data-focus]")?.scrollIntoView({ block: "center" });
   };
   if (window.SPEECHES[sid]) return show();
   const script = document.createElement("script");
@@ -119,21 +244,27 @@ function panel() {
     const p = D.people[state.person], t = byId[state.topic];
     if (!p || !t) return "<p>Click a cell to compare a speaker with their colleagues.</p>";
     const [own, usual] = p.topics[t.id];
-    return `<h3>${esc(p.name)} on ${esc(t.name)}</h3><p>${pct(own)} of their passages, against ${pct(usual)} for colleagues in the same years.</p>
-      <div class="meta">${p.speeches} speeches, ${p.from} to ${p.to}</div>` + (D.said[p.name + "|" + t.id] || []).map(passage).join("");
+    return `<h3>${fmtSpeakerHtml(p.name)} on ${esc(t.name)}</h3><p>${pct(own)} of their passages, against ${pct(usual)} for colleagues in the same years.</p>
+      <div class="meta">${p.speeches} speeches, ${p.from} to ${p.to}</div>${SINGLE_LEGEND}` +
+      (D.said[p.name + "|" + t.id] || []).map(passage).join("");
   }
   if (state.link && state.tab === "links") {
     const l = state.link, a = byId[l.a], b = byId[l.b];
-    return `<h3>${esc(a.name)} ↔ ${esc(b.name)}</h3><p>${l.n} speeches around ${state.year} discuss both. Latest examples:</p>` +
-      l.ex.map(([p, q]) => passage(p) + passage(q)).join("");
+    return `<h3>${esc(a.name)} ↔ ${esc(b.name)}</h3>
+      <p>${l.n} speeches around ${state.year} discuss both.</p>
+      <div class="legend">
+        <div><mark>${esc(a.name)}</mark> terms · <span class="closest">${esc(a.name)} sentence</span></div>
+        <div><mark class="second">${esc(b.name)}</mark> terms · <span class="closest-b">${esc(b.name)} sentence</span></div>
+      </div>` +
+      l.ex.map(([p, q]) => connectionSpeech(p, q, a, b)).join("");
   }
   const t = byId[state.topic];
   if (!t) return "<p>Click a topic to read what was actually said.</p>";
   const key = t.id + "-" + state.year;
-  const who = (D.speakers[key] || []).map(([n, c]) => `${esc(n)} (${c})`).join(", ");
-  return `<h3 style="color:${color(t)}">${esc(t.name)}</h3>
+  const who = (D.speakers[key] || []).map(([n, c]) => `${fmtSpeakerHtml(n)} (${c})`).join(", ");
+  return `<h3><span style="color:${color(t)}">●</span> ${esc(t.name)}</h3>
     <div class="meta">Matched on: ${esc(t.about)}</div>
-    <p>${pct(shareOf(t, state.year))} of passages in ${state.year}.${who ? "<br>Most passages: " + who : ""}</p>` +
+    <p>${pct(shareOf(t, state.year))} of passages in ${state.year}.${who ? "<br>Most passages: " + who : ""}</p>${SINGLE_LEGEND}` +
     (D.evidence[key] || []).map(passage).join("");
 }
 
@@ -154,13 +285,13 @@ function network(withLinks) {
   D.topics.forEach(t => {
     const r = 4 + Math.sqrt(shareOf(t, state.year)) * 90;
     const selected = activeLink ? (t.id === activeLink.a || t.id === activeLink.b) : t.id === state.topic;
-    svg += `<circle data-topic="${t.id}" class="${selected ? "selected" : ""}" cx="${X(t)}" cy="${Y(t)}" r="${lastR[t.id] ?? r}" data-r="${r}" fill="${color(t)}" opacity="${selected ? 1 : focus && !near.has(t.id) ? .15 : .8}"><title>${esc(t.name)}</title></circle>`;
+    svg += `<circle data-topic="${t.id}" class="${selected ? "selected" : ""}" cx="${X(t)}" cy="${Y(t)}" r="${lastR[t.id] ?? r}" data-r="${r}" fill="${color(t)}" opacity="${selected ? 1 : focus && !near.has(t.id) ? .15 : .85}"><title>${esc(t.name)}</title></circle>`;
   });
   D.topics.forEach(t => {
     const labelled = focus ? near.has(t.id) : top.has(t.id) || t.id === state.topic;
     if (labelled) svg += `<text x="${X(t)}" y="${Y(t) + 4}" text-anchor="middle">${esc(t.name)}</text>`;
   });
-  const legend = D.groups.map((g, i) => `<span style="color:${COLORS[i]};margin-right:14px">● ${esc(g)}</span>`).join("");
+  const legend = D.groups.map((g, i) => `<span style="margin-right:14px"><span style="color:${COLORS[i]}">●</span> ${esc(g)}</span>`).join("");
   return svg + "</svg>" + `<div>${legend}</div>`;
 }
 
@@ -206,17 +337,17 @@ function speakers() {
     svg += `<text transform="translate(${x},${top - 8}) rotate(-55)">${esc(t.name)}</text>`;
   });
   D.people.forEach((p, j) => {
-    svg += `<text x="198" y="${top + j * h + 16}" text-anchor="end">${esc(p.name)}</text>`;
+    svg += `<text x="198" y="${top + j * h + 16}" text-anchor="end">${fmtSpeakerSvg(p.name)}</text>`;
     cols.forEach((t, i) => {
       const [own, usual] = p.topics[t.id], d = own - usual;
       const x = 205 + i * w, yy = top + j * h;
-      svg += `<rect data-person="${j}" data-topic="${t.id}" x="${x}" y="${yy}" width="${w - 2}" height="${h - 2}" fill="${d > 0 ? "#3566c9" : "#d9653b"}" fill-opacity="${Math.min(1, .03 + Math.abs(d) * 12)}" stroke="#e6e6e1" style="cursor:pointer"><title>${esc(p.name)}, ${esc(t.name)}: ${pct(own)} vs ${pct(usual)}</title></rect>`;
+      svg += `<rect data-person="${j}" data-topic="${t.id}" x="${x}" y="${yy}" width="${w - 2}" height="${h - 2}" fill="${d > 0 ? POS_COLOR : NEG_COLOR}" fill-opacity="${Math.min(1, .03 + Math.abs(d) * 12)}" stroke="#e6e6e1" style="cursor:pointer"><title>${esc(fmtSpeakerPlain(p.name))}, ${esc(t.name)}: ${pct(own)} vs ${pct(usual)}</title></rect>`;
       if (state.person === j && state.topic === t.id) {
         outline = `<rect class="cell-selected" x="${x}" y="${yy}" width="${w - 2}" height="${h - 2}"/>`;
       }
     });
   });
-  return svg + outline + "</svg>";
+  return svg + outline + `</svg><div class="meta" style="margin-top:8px"><span class="star">★</span> ECB President · <span style="color:${POS_COLOR}">■</span> More than colleagues in the same years · <span style="color:${NEG_COLOR}">■</span> Less</div>`;
 }
 
 function render() {
@@ -236,10 +367,18 @@ function render() {
 }
 
 document.addEventListener("click", e => {
-  if (e.target.dataset.read) return readSpeech(e.target.dataset.read);
+  if (e.target.dataset.read !== undefined) {
+    const { read, other, topicA, topicB } = e.target.dataset;
+    return readSpeech(
+      +read,
+      topicA !== undefined ? +topicA : null,
+      topicB !== undefined ? +topicB : null,
+      other !== undefined ? +other : null
+    );
+  }
   const el = e.target.closest("[data-tab],[data-topic],[data-link]");
   if (!el) {
-    if (e.target.closest("#panel, .controls, dialog, nav")) return;
+    if (e.target.closest("#panel, .controls, dialog, nav, .summary")) return;
     if (state.topic !== null || state.link !== null || state.person !== null) {
       state.topic = null; state.link = null; state.person = null;
       render();

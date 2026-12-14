@@ -202,6 +202,7 @@ contains = per_speech[per_speech >= MIN_PASSAGES].reset_index()
 contains = contains[contains.topic.isin(shown)]
 speech_topics = contains.groupby("speech_id")["topic"].apply(set)
 speech_year = chunks.groupby("speech_id")["year"].first()
+speech_date = pd.to_datetime(chunks.groupby("speech_id")["date"].first())
 ranked = chunks.sort_values(["opening", "fit"], ascending=[True, False])
 best = ranked.drop_duplicates(["speech_id", "topic"]).reset_index()
 best = dict(zip(zip(best.speech_id, best.topic), best["index"]))
@@ -228,7 +229,8 @@ for year in years:
     found.sort(reverse=True, key=lambda x: x[0])
     links[year] = []
     for phi, a, b, s in found[:MAX_LINKS]:
-        examples = [[keep(best[(i, a)]), keep(best[(i, b)])] for i in s[:3]]
+        ordered = sorted(s, key=lambda sid: speech_date[sid], reverse=True)
+        examples = [[keep(best[(i, a)]), keep(best[(i, b)])] for i in ordered]
         links[year].append({"a": int(a), "b": int(b), "w": round(float(phi), 3), "n": len(s), "ex": examples})
 
 # 6. Speakers: each one's topics compared with colleagues in the same years
@@ -250,23 +252,27 @@ for name in speech_count[speech_count >= 20].sort_values(ascending=False).index:
     people.append({"name": name, "speeches": int(speech_count[name]), "from": int(mine.year.min()),
                    "to": int(mine.year.max()), "topics": values})
 
-# 7. Highlighting: the key terms found, and the sentence closest to the topic description
-print("Finding the closest sentence in each shown passage...")
+# 7. Highlighting: key terms and the most relevant sentence in each shown passage
+print("Finding the most relevant sentence in each shown passage...")
+chunks["pos"] = chunks.groupby("speech_id").cumcount()
+all_hits = {
+    t: sorted({m.group(0) for text in chunks.loc[allowed[:, t], "text"] for m in patterns[t].finditer(text)})
+    for t in shown
+}
 split = {i: re.split(r"(?<=[.!?])\s+", p[3]) for i, p in passages.items()}
 sentences = [s for i in passages for s in split[i]]
+print(f"Encoding {len(sentences):,} sentences from {len(passages):,} passages...")
 cache = Path(f"sentences_{hashlib.md5(''.join(sentences).encode()).hexdigest()[:8]}.npy")
 if not cache.exists():
     np.save(cache, model.encode(sentences, batch_size=32, normalize_embeddings=True, show_progress_bar=True))
 vectors, start = np.load(cache), 0
-all_hits = {t: set() for t in shown}
 for i, p in passages.items():
     t, n = int(chunks.at[i, "topic"]), len(split[i])
     closest = split[i][int((vectors[start:start + n] @ queries[t]).argmax())]
     start += n
     hits = sorted({m.group(0) for m in patterns[t].finditer(p[3])})
-    all_hits[t].update(hits)
     sid = int(chunks.at[i, "speech_id"])
-    p += [sid, t, closest, hits, int((chunks.loc[:i, "speech_id"] == sid).sum()) - 1]
+    p += [sid, t, closest, hits, int(chunks.at[i, "pos"])]
 
 # 8. One small file per speech, loaded only when someone opens it
 Path("speeches").mkdir(exist_ok=True)
@@ -280,7 +286,7 @@ data = {
     "groups": groups, "people": people, "said": said,
     "topics": [{"id": t, "name": labels[t], "about": TOPICS[t][2], "x": round(float(xy[i, 0]), 4),
                 "y": round(float(xy[i, 1]), 4), "family": groups.index(TOPICS[t][0]),
-                "hits": sorted(all_hits[t]), "share": [round(float(v), 5) for v in share[t]]} for i, t in enumerate(shown)],
+                "hits": all_hits[t], "share": [round(float(v), 5) for v in share[t]]} for i, t in enumerate(shown)],
     "passages": passages, "evidence": evidence, "speakers": speakers, "links": links,
 }
 Path("data.js").write_text("window.DATA = " + json.dumps(data) + ";", encoding="utf-8")
