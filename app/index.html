@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECB idea map</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: #f7f7f5; color: #1d2430; }
+  header { padding: 18px 24px 0; }
+  h1 { margin: 0; font-size: 22px; }
+  .hint { color: #68707d; margin: 2px 0 12px; }
+  nav button, #play { border: 0; background: none; font: inherit; padding: 8px 14px; cursor: pointer; border-radius: 8px; }
+  nav button.on { background: #1d2430; color: #fff; }
+  .controls { display: flex; gap: 12px; align-items: center; padding: 8px 24px; }
+  #play { background: #e6e6e1; min-width: 80px; }
+  #year { flex: 1; }
+  #yearLabel { font-size: 22px; font-weight: 700; width: 70px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 0 24px 24px; }
+  #view, aside { background: #fff; border: 1px solid #e6e6e1; border-radius: 12px; padding: 12px; }
+  aside { max-height: 78vh; overflow: auto; }
+  svg { width: 100%; height: auto; display: block; }
+  circle { cursor: pointer; transition: r .5s, opacity .3s; }
+  line { cursor: pointer; stroke: #8a93a3; }
+  line:hover { stroke: #1d2430; }
+  svg text { font-size: 12px; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
+  .passage { border-top: 1px solid #e6e6e1; padding: 8px 0; }
+  .meta { color: #68707d; font-size: 12px; }
+  .row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 8px; align-items: center; cursor: pointer; padding: 2px 0; }
+  .bar { height: 12px; border-radius: 3px; }
+  mark { background: #ffe58a; padding: 0 1px; }
+  .closest { background: #dbe7ff; }
+  .open { font: inherit; font-size: 12px; margin-top: 4px; cursor: pointer; border: 1px solid #c9ccd3; background: #fff; border-radius: 6px; padding: 2px 8px; }
+  dialog { width: min(760px, 92vw); max-height: 85vh; border: 0; border-radius: 12px; padding: 20px 28px; }
+  dialog::backdrop { background: rgba(20, 25, 35, .5); }
+  .current { border-left: 3px solid #3566c9; padding-left: 10px; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>How the ECB's ideas moved and connected</h1>
+  <div class="hint" id="hint"></div>
+  <nav id="tabs"></nav>
+</header>
+<div class="controls">
+  <button id="play">▶ Play</button>
+  <input id="year" type="range" aria-label="Year">
+  <div id="yearLabel"></div>
+</div>
+<main>
+  <div id="view"></div>
+  <aside id="panel"></aside>
+</main>
+<dialog id="reader"></dialog>
+<script src="data.js"></script>
+<script>
+if (!window.DATA) { document.body.innerHTML = "<p style='padding:24px'>data.js not found. Run build.py and keep both files in one folder.</p>"; throw 0; }
+const D = window.DATA;
+const COLORS = ["#3566c9", "#d9653b", "#2f9e7e", "#8a56b8", "#c2942a", "#c4477a", "#5c7a3c"];
+const TABS = {
+  map: ["Topic map", "Each bubble is a topic; colour shows its group. Size = share of that year's text. Close = similar. Press play."],
+  life: ["Lifelines", "When each topic was prominent, ordered by its peak year. Darker = more. Click a cell."],
+  year: ["Year explorer", "What grew and shrank compared with the three years before."],
+  people: ["Speakers", "What each speaker talks about more (blue) or less (orange) than colleagues in the same years. Click a cell."],
+  links: ["Connections", "Lines join topics that unusually often appear in the same speech (the year and its neighbours). Click a topic or a line."]
+};
+const byId = Object.fromEntries(D.topics.map(t => [t.id, t]));
+const state = { tab: "map", year: D.years[D.years.length - 1], topic: null, link: null, person: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const shareOf = (t, y) => t.share[D.years.indexOf(y)] || 0;
+const pct = v => (100 * v).toFixed(1) + "%";
+const color = t => COLORS[t.family % COLORS.length];
+const lastR = {};   // previous bubble sizes, so changes can be animated
+const X = t => 60 + t.x * 880, Y = t => 40 + t.y * 560;
+
+// escape the text and wrap the key terms in <mark>
+function marked(text, words) {
+  if (!words.length) return esc(text);
+  const alt = [...words].sort((a, b) => b.length - a.length).map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return text.split(new RegExp(`\\b(${alt})\\b`)).map((part, i) => i % 2 ? `<mark>${esc(part)}</mark>` : esc(part)).join("");
+}
+function highlighted(text, words, closest) {
+  const at = closest ? text.indexOf(closest) : -1;
+  if (at < 0) return marked(text, words);
+  return marked(text.slice(0, at), words) + `<span class="closest">${marked(closest, words)}</span>` + marked(text.slice(at + closest.length), words);
+}
+
+function passage(i) {
+  const [date, who, title, text, sid, topic, closest, hits] = D.passages[i];
+  return `<div class="passage"><div class="meta">${esc(date)} · ${esc(who)}<br>${esc(title)}<br>Flagged as <b>${esc(byId[topic].name)}</b></div>${highlighted(text, hits, closest)}<br><button class="open" data-read="${i}">Read whole speech</button></div>`;
+}
+
+window.SPEECHES = {};
+function readSpeech(i) {
+  const [date, who, title, , sid, topic, closest, , position] = D.passages[i];
+  const show = () => {
+    const words = byId[topic].hits;
+    $("reader").innerHTML = `<form method="dialog"><button class="open">Close</button></form><h2>${esc(title)}</h2>
+      <p class="meta">${esc(date)} · ${esc(who)} · cleaned text. Yellow: key terms for ${esc(byId[topic].name)}. Blue: the closest sentence.</p>` +
+      window.SPEECHES[sid].map((t, n) => `<p class="${n === position ? "current" : ""}">${highlighted(t, words, n === position ? closest : "")}</p>`).join("");
+    $("reader").showModal();
+    $("reader").querySelector(".current")?.scrollIntoView({ block: "center" });
+  };
+  if (window.SPEECHES[sid]) return show();
+  const script = document.createElement("script");
+  script.src = `speeches/${sid}.js`;
+  script.onload = show;
+  script.onerror = () => alert("Speech file not found. Run build.py again.");
+  document.body.appendChild(script);
+}
+
+function panel() {
+  if (state.tab === "people") {
+    const p = D.people[state.person], t = byId[state.topic];
+    if (!p || !t) return "<p>Click a cell to compare a speaker with their colleagues.</p>";
+    const [own, usual] = p.topics[t.id];
+    return `<h3>${esc(p.name)} on ${esc(t.name)}</h3><p>${pct(own)} of their passages, against ${pct(usual)} for colleagues in the same years.</p>
+      <div class="meta">${p.speeches} speeches, ${p.from} to ${p.to}</div>` + (D.said[p.name + "|" + t.id] || []).map(passage).join("");
+  }
+  if (state.link && state.tab === "links") {
+    const l = state.link, a = byId[l.a], b = byId[l.b];
+    return `<h3>${esc(a.name)} ↔ ${esc(b.name)}</h3><p>${l.n} speeches around ${state.year} discuss both. Latest examples:</p>` +
+      l.ex.map(([p, q]) => passage(p) + passage(q)).join("");
+  }
+  const t = byId[state.topic];
+  if (!t) return "<p>Click a topic to read what was actually said.</p>";
+  const key = t.id + "-" + state.year;
+  const who = (D.speakers[key] || []).map(([n, c]) => `${esc(n)} (${c})`).join(", ");
+  return `<h3 style="color:${color(t)}">${esc(t.name)}</h3>
+    <div class="meta">Matched on: ${esc(t.about)}</div>
+    <p>${pct(shareOf(t, state.year))} of passages in ${state.year}.${who ? "<br>Most passages: " + who : ""}</p>` +
+    (D.evidence[key] || []).map(passage).join("");
+}
+
+function network(withLinks) {
+  const links = withLinks ? D.links[state.year] || [] : [];
+  const near = new Set([state.topic]);
+  links.forEach(l => { if (l.a === state.topic) near.add(l.b); if (l.b === state.topic) near.add(l.a); });
+  const focus = withLinks && state.topic !== null && !state.link;
+  const top = new Set([...D.topics].sort((a, b) => shareOf(b, state.year) - shareOf(a, state.year)).map(t => t.id));
+  let svg = '<svg viewBox="-30 -50 1060 730">';
+  links.forEach((l, i) => {
+    const a = byId[l.a], b = byId[l.b];
+    const faded = focus && l.a !== state.topic && l.b !== state.topic;
+    svg += `<line data-link="${i}" x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke-width="${1 + l.w * 14}" opacity="${faded ? .07 : .55}"/>`;
+  });
+  D.topics.forEach(t => {
+    const r = 4 + Math.sqrt(shareOf(t, state.year)) * 90;
+    svg += `<circle data-topic="${t.id}" cx="${X(t)}" cy="${Y(t)}" r="${lastR[t.id] ?? r}" data-r="${r}" fill="${color(t)}" opacity="${focus && !near.has(t.id) ? .15 : .8}"><title>${esc(t.name)}</title></circle>`;
+  });
+  D.topics.forEach(t => {
+    const labelled = focus ? near.has(t.id) : top.has(t.id) || t.id === state.topic;
+    if (labelled) svg += `<text x="${X(t)}" y="${Y(t) + 4}" text-anchor="middle">${esc(t.name)}</text>`;
+  });
+  const legend = D.groups.map((g, i) => `<span style="color:${COLORS[i]};margin-right:14px">● ${esc(g)}</span>`).join("");
+  return svg + "</svg>" + `<div>${legend}</div>`;
+}
+
+function lifelines() {
+  const peak = t => t.share.indexOf(Math.max(...t.share));
+  const rows = [...D.topics].sort((a, b) => peak(a) - peak(b));
+  const w = 760 / D.years.length, h = 18;
+  let svg = `<svg viewBox="0 0 1000 ${rows.length * h + 30}">`;
+  rows.forEach((t, j) => {
+    const max = Math.max(...t.share) || 1;
+    svg += `<text x="225" y="${j * h + 13}" text-anchor="end">${esc(t.name)}</text>`;
+    D.years.forEach((y, i) => {
+      svg += `<rect data-topic="${t.id}" data-year="${y}" x="${232 + i * w}" y="${j * h}" width="${w - 1}" height="${h - 2}" fill="${color(t)}" opacity="${.04 + .96 * t.share[i] / max}" style="cursor:pointer" stroke="${y === state.year ? "#1d2430" : "none"}"><title>${esc(t.name)}, ${y}: ${pct(t.share[i])}</title></rect>`;
+    });
+  });
+  D.years.forEach((y, i) => { if (y % 5 === 0) svg += `<text x="${232 + i * w}" y="${rows.length * h + 16}">${y}</text>`; });
+  return svg + "</svg>";
+}
+
+function explorer() {
+  const before = D.years.filter(y => y < state.year && y >= state.year - 3);
+  if (!before.length) return "<p>Pick a later year: this is the first one.</p>";
+  const diff = D.topics.map(t => [t, shareOf(t, state.year) - before.reduce((s, y) => s + shareOf(t, y), 0) / before.length])
+    .sort((a, b) => b[1] - a[1]);
+  const max = Math.max(...diff.map(d => Math.abs(d[1]))) || 1;
+  const list = (title, rows) => `<h3>${title}</h3>` + rows.map(([t, d]) =>
+    `<div class="row" data-topic="${t.id}"><span>${esc(t.name)}</span><span><div class="bar" style="width:${100 * Math.abs(d) / max}%;background:${color(t)}"></div></span><span>${d > 0 ? "+" : ""}${(100 * d).toFixed(1)}</span></div>`).join("");
+  return list("Grew", diff.slice(0, 8).filter(d => d[1] > 0)) + list("Shrank", diff.slice(-8).reverse().filter(d => d[1] < 0)) +
+    '<p class="meta">Change in percentage points.</p>';
+}
+
+function speakers() {
+  const cols = D.topics, w = 780 / cols.length, h = 24, top = 130;
+  let svg = `<svg viewBox="0 0 1000 ${top + D.people.length * h}">`;
+  cols.forEach((t, i) => {
+    const x = 205 + i * w + w / 2;
+    svg += `<text transform="translate(${x},${top - 8}) rotate(-55)">${esc(t.name)}</text>`;
+  });
+  D.people.forEach((p, j) => {
+    svg += `<text x="198" y="${top + j * h + 16}" text-anchor="end">${esc(p.name)}</text>`;
+    cols.forEach((t, i) => {
+      const [own, usual] = p.topics[t.id], d = own - usual;
+      const on = state.person === j && state.topic === t.id;
+      svg += `<rect data-person="${j}" data-topic="${t.id}" x="${205 + i * w}" y="${top + j * h}" width="${w - 2}" height="${h - 2}" fill="${d > 0 ? "#3566c9" : "#d9653b"}" fill-opacity="${Math.min(1, .03 + Math.abs(d) * 12)}" stroke="${on ? "#1d2430" : "#e6e6e1"}" style="cursor:pointer"><title>${esc(p.name)}, ${esc(t.name)}: ${pct(own)} vs ${pct(usual)}</title></rect>`;
+    });
+  });
+  return svg + "</svg>";
+}
+
+function render() {
+  document.querySelector(".controls").style.display = state.tab === "people" ? "none" : "flex";
+  if (state.tab === "people") stop();
+  $("hint").textContent = TABS[state.tab][1];
+  $("tabs").innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" class="${k === state.tab ? "on" : ""}">${v[0]}</button>`).join("");
+  $("year").value = D.years.indexOf(state.year);
+  $("yearLabel").textContent = state.year;
+  $("view").innerHTML = state.tab === "map" ? network(false) : state.tab === "links" ? network(true) : state.tab === "life" ? lifelines() : state.tab === "people" ? speakers() : explorer();
+  $("panel").innerHTML = panel();
+  document.querySelectorAll("circle[data-r]").forEach(c => {
+    c.getBoundingClientRect();   // apply the old size first, then transition to the new one
+    c.style.r = c.dataset.r + "px";
+    lastR[c.dataset.topic] = +c.dataset.r;
+  });
+}
+
+document.addEventListener("click", e => {
+  if (e.target.dataset.read) return readSpeech(e.target.dataset.read);
+  const el = e.target.closest("[data-tab],[data-topic],[data-link]");
+  if (!el) return;
+  if (el.dataset.tab) { state.tab = el.dataset.tab; state.link = null; }
+  else if (el.dataset.link) state.link = D.links[state.year][el.dataset.link];
+  else {
+    state.topic = +el.dataset.topic; state.link = null;
+    if (el.dataset.person) state.person = +el.dataset.person;
+    if (el.dataset.year) state.year = +el.dataset.year;
+  }
+  render();
+});
+
+let timer = null;
+function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
+$("play").onclick = () => {
+  if (timer) return stop();
+  if (state.year === D.years[D.years.length - 1]) state.year = D.years[0];
+  $("play").textContent = "❚❚ Pause";
+  state.link = null; render();
+  timer = setInterval(() => {
+    const i = D.years.indexOf(state.year) + 1;
+    if (i >= D.years.length) return stop();
+    state.year = D.years[i]; render();
+  }, 900);
+};
+$("year").max = D.years.length - 1;
+$("year").oninput = e => { stop(); state.year = D.years[+e.target.value]; state.link = null; render(); };
+render();
+</script>
+</body>
+</html>
