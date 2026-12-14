@@ -1,0 +1,70 @@
+
+=== minilm: climate change risks for banks
+- Indeed, physical risks are the most significant source of climate-related vulnerability. Without further climate policies, the most vulnerable 10% of banks may see a 30% increase in the average probability of default of their credit portfolios betwee
+- Relying on datasets and models assembled by the ECB, it encompasses approximately four million companies worldwide and 1,600 banks and assesses their exposure to climate risks over a 30-year horizon. From a policy perspective, our findings show that 
+- We conducted an exercise that combined the financial information and climate exposures of four million companies and some 1,600 consolidated euro area banks, and we mapped this to data in order to understand, on the basis of the scenarios of the Netw
+- Fast forward 90 years ? and you will find us here, today, facing an even greater challenge than the Great Depression: climate change. We have got better at collecting information on the consequences of climate change. As patchy as those data may be f
+- Both physical and transition risks will become increasingly material for banks in the coming years, and ECB Banking Supervision has identified climate change as one of the key risk drivers for the European banking sector. In line with this assessment
+
+=== minilm: inflation is too high
+- This is perhaps not surprising if we remember that, over a longer period, we are not in a high-inflation environment: the average yearly inflation from November 2019 to today is not far from 1%. Second, at the sectoral level, the frictions pushing up
+- When inflation is too high, we can always raise interest rates to a level that will rein in demand and eventually prices. And as this is widely understood from historical experience, our credibility relies only on one parameter: our willingness to fi
+- As we all know, inflation erodes the purchasing power of the nominal return on long term loan contracts or bonds. In case of high and uncertain inflation, savers or those who lend their liquid funds would then require a higher rate of return from bor
+- Then, as inflation accelerated in early 2022, we announced that we would conclude net purchases under all our purchase programmes even sooner. As a result, even before we began raising policy rates, longer-maturity market rates had moved up by almost
+- Inflation in the euro area is far too high, reaching double digits for the first time in October. Here in Estonia inflation has surged as high as 25%. The combination of shocks we are facing ? war, energy, disrupted supply chains, re-allocation of de
+
+=== minilm: digital euro
+- Together, these two types of money would be available to all, offering greater choice and access to simple, costless ways of paying. We have started a public consultation to seek feedback from people across Europe and gain a better understanding of t
+- By introducing a digital euro we would aim to offer a digital equivalent of cash, which preserves Europeans? freedom to pay with sovereign money, is free for basic use, preserves privacy, fosters resilience and is accepted throughout the euro area, f
+- Design and policy options To obtain the benefits of a digital euro ? such as the ability to guarantee privacy in digital payments, financial inclusion and universal access ? it would need to be carefully designed. Potential design features were revie
+- We are working to make the digital euro an attractive means of payment for everyone ? households, firms, merchants and intermediaries alike ? so that it can play its intended role as the necessary monetary anchor for the digital era.
+- Therefore, a key issue discussed in the report is the importance for a digital euro to have legal tender status. Indeed, central bank money is a public good. Euro banknotes fulfil the core function of providing people with risk-free central bank mone
+
+=== minilm: lending to small businesses
+- Lending rates for very small loans, which can be taken as a proxy for loans to small and medium-sized enterprises (SMEs), have declined by around 180 basis points. The significant improvement in funding conditions for SMEs is especially encouraging a
+- The investment outlook is also positive, supported not only by a need to modernise the capital stock after years of subdued investment and an improving outlook for profitability, but also by highly accommodative financing conditions as our policy mea
+- Lending rates for very small loans, which can be taken as a proxy for loans to small and medium-sized enterprises (SMEs), have declined by over 180 basis points. The significant improvement in funding conditions for SMEs is especially encouraging as 
+- Banks? rate-setting process is typically slow, but not this time. And we are not only seeing this pass-through for larger firms, but also for small- and medium-sized enterprises (SMEs). Remember that at the height of the crisis in 2012, the rates on 
+- The investment outlook is also positive, supported not only by a need to modernise the capital stock after years of subdued investment and an improving outlook for profitability, but also by easy financing conditions as our policy measures have passe
+
+=== minilm: cyber attacks on the financial system
+- I will first outline some key trends in the financial sector, which make it vulnerable to cyber threats. I will then share some of the insights gained from the ECB?s key initiatives on cyber risk. Trends in the financial sector We see a number of tre
+- And this will include exploring, with other central banks, the risks and opportunities of issuing central bank digital currencies and the conceptual options available. Another aspect that?s crucial for the effectiveness of our market infrastructures 
+- And by sharing best practices and measuring ourselves against common standards, we can better protect the security and integrity of the financial system. Collectively, we are better equipped to deepen our understanding of cyber threats, defend oursel
+- Towards a more cyber secure financial system: the role of central banks Statement by Sabine Lautenschl?ger, Member of the Executive Board of the ECB, at the G7 2019 conference on "Cybersecurity: Coordinating efforts to protect the financial sector in
+- Protecting the integrity of the financial system, and maintaining confidence in it, is critical. Specifically, financial market infrastructures are crucial for intermediation between market participants and end users. They are critical for the everyd
+
+=== bge-small: climate change risks for banks
+- As I am sure many of you already know, the main risk drivers for banks are physical risks and transition risks. Physical risks include all those resulting from a changing climate, from more frequent extreme weather events and gradual changes in clima
+- Both physical and transition risks will become increasingly material for banks in the coming years, and ECB Banking Supervision has identified climate change as one of the key risk drivers for the European banking sector. In line with this assessment
+- Collecting data and evidence is not an easy task, as we all know. There are no common definitions or taxonomies and we lack the overall data we need to assess the risk in the financial sector correctly. As the challenges posed by climate change are l
+- Indeed, physical risks are the most significant source of climate-related vulnerability. Without further climate policies, the most vulnerable 10% of banks may see a 30% increase in the average probability of default of their credit portfolios betwee
+- Climate and nature risks are widespread across sectors, with a once-in-a-hundred-years drought event putting a quarter of the euro area?s output at risk. Lower economic activity and higher unemployment in sectors exposed to climate and nature shocks 
+
+=== bge-small: inflation is too high
+- Inflation in the euro area is far too high, reaching double digits for the first time in October. Here in Estonia inflation has surged as high as 25%. The combination of shocks we are facing ? war, energy, disrupted supply chains, re-allocation of de
+- When inflation is too high, we can always raise interest rates to a level that will rein in demand and eventually prices. And as this is widely understood from historical experience, our credibility relies only on one parameter: our willingness to fi
+- In this vein the question has been raised as to whether it would not be appropriate to have a permanently higher inflation target of 4%, as this would leave more room for monetary policy to react to large, adverse shocks. I strongly oppose this notio
+- Nevertheless, if we accept that inflation is a monetary phenomenon and that the monetary policy stance determines the level of inflation in the medium term, we must conclude that these national differences in the HICP increase cannot be too large. Wh
+- But they can, and should, make sure that the operationalisation of their mandates ? the way they define and pursue price stability ? leaves no doubt that too low inflation is as much a concern to society as too high inflation. This is all the more im
+
+=== bge-small: digital euro
+- A digital euro would provide Europeans cost-free access to a safe form of digital money which respects privacy and has legal tender status, ensuring it can be used everywhere. Work is ongoing in cooperation between the ECB and the national central ba
+- Speech The digital euro and the evolution of the financial system Introductory statement by Fabio Panetta, Member of the Executive Board of the ECB, at the Committee on Economic and Monetary Affairs of the European Parliament Brussels, 15 June 2022 I
+- At the same time, payments in a digital euro ? just like any form of payment ? would have to respect the rules on countering money laundering, the financing of terrorism and tax evasion. This would enable public authorities to combat any illegal acti
+- In a scenario in which the use of physical cash declines substantially, the digital euro can preserve public access to ?information insensitive? central bank money and protect the capacity of the central bank to deliver its macroeconomic mandate in a
+- For payments, we owe it to Europeans to do better. We need our own strong digital payments system. We can achieve this by bringing central bank money into the digital era with the introduction of a digital euro: a digital form of cash, issued by the 
+
+=== bge-small: lending to small businesses
+- Because soft information is important for lending to small businesses, the supply of credit to small firms may be negatively affected by M&A activity because the resulting larger banks show a preference for transaction-based lending over relationship
+- Lending rates for very small loans, which can be taken as a proxy for loans to small and medium-sized enterprises (SMEs), have declined by around 180 basis points. The significant improvement in funding conditions for SMEs is especially encouraging a
+- Banks? rate-setting process is typically slow, but not this time. And we are not only seeing this pass-through for larger firms, but also for small- and medium-sized enterprises (SMEs). Remember that at the height of the crisis in 2012, the rates on 
+- In May last year, before the announcement of the credit easing measures, loans to NFCs contracted at an annual rate of 2.9% in the euro area as a whole. Since July 2015, however, the year-on-year contraction has stopped and loans have started to grow
+- These effects are more pronounced for smaller customers with no alternate lending relationships. Furthermore, mergers reduce the equity value of small publicly traded firms that are customers of the target bank and the reduction in value increases wi
+
+=== bge-small: cyber attacks on the financial system
+- Cyber incidents, however, can corrupt information and destroy confidence. They therefore pose a systemic risk. To date, we have not seen a systemic cyber incident affecting the financial system. But the cyberattacks on hospitals in Europe during the 
+- This brings me to the third point I mentioned at the beginning of my remarks ? the need to make our current systems safer against the rising number of cyberattacks. Cyber incidents are becoming much more frequent and increasingly sophisticated ? to t
+- For instance, the development of fintech activities such as P2P lending, via numerous marketplace investment platforms targeting the provision of funds both to start-ups and more established small and medium-sized enterprises, may be a useful credit 
+- Protecting the integrity of the financial system, and maintaining confidence in it, is critical. Specifically, financial market infrastructures are crucial for intermediation between market participants and end users. They are critical for the everyd
+- I will first outline some key trends in the financial sector, which make it vulnerable to cyber threats. I will then share some of the insights gained from the ECB?s key initiatives on cyber risk. Trends in the financial sector We see a number of tre
