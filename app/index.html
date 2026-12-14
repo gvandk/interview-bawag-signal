@@ -41,6 +41,9 @@
   .open { font: inherit; font-size: 12px; margin-top: 4px; cursor: pointer; border: 1px solid #c9ccd3; background: #fff; border-radius: 6px; padding: 2px 8px; }
   dialog { width: min(760px, 92vw); max-height: 85vh; border: 0; border-radius: 12px; padding: 20px 28px; }
   dialog::backdrop { background: rgba(20, 25, 35, .5); }
+  dialog h2 { margin-top: 0; padding-right: 76px; }
+  .close-bar { position: sticky; top: 8px; display: flex; justify-content: flex-end; align-items: flex-start; height: 0; overflow: visible; pointer-events: none; z-index: 2; }
+  .close-bar button { pointer-events: auto; margin-top: 0; background: #fff; box-shadow: 0 2px 8px rgba(20, 25, 35, .14); }
   .current { border-left: 3px solid #0072B2; padding-left: 10px; }
   .current-b { border-left: 3px dashed #D55E00; padding-left: 10px; }
   .summary-wrap { padding: 0 24px 24px; }
@@ -226,7 +229,7 @@ function readSpeech(i, topicA = null, topicB = null, otherIdx = null) {
       else if (n === posB) { sentence = closestB; cls = "closest-b"; pClass = "current-b"; }
       return `<p class="${pClass}"${n === position ? ' data-focus="1"' : ""}>${highlighted(t, wordsA, sentence, wordsB, cls)}</p>`;
     }).join("");
-    $("reader").innerHTML = `<form method="dialog"><button class="open">Close</button></form><h2>${esc(title)}</h2>
+    $("reader").innerHTML = `<form method="dialog" class="close-bar"><button class="open">Close</button></form><h2>${esc(title)}</h2>
       <p class="meta">${esc(date)} · ${fmtSpeakerHtml(who)} · cleaned text</p>${legend}${body}`;
     $("reader").showModal();
     $("reader").querySelector("[data-focus]")?.scrollIntoView({ block: "center" });
