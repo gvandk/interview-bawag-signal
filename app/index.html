@@ -21,12 +21,15 @@
   aside { max-height: 78vh; overflow: auto; }
   svg { width: 100%; height: auto; display: block; }
   circle { cursor: pointer; transition: r .5s, opacity .3s; }
+  circle.selected { stroke: #1d2430; stroke-width: 3px; }
   line { cursor: pointer; stroke: #8a93a3; }
-  line:hover { stroke: #1d2430; }
+  line:hover, line.selected { stroke: #1d2430; }
+  .cell-selected { fill: none; stroke: #1d2430; stroke-width: 2px; pointer-events: none; }
   svg text { font-size: 12px; pointer-events: none; paint-order: stroke; stroke: #fff; stroke-width: 3px; }
   .passage { border-top: 1px solid #e6e6e1; padding: 8px 0; }
   .meta { color: #68707d; font-size: 12px; }
-  .row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 8px; align-items: center; cursor: pointer; padding: 2px 0; }
+  .row { display: grid; grid-template-columns: 190px 1fr 56px; gap: 8px; align-items: center; cursor: pointer; padding: 3px 6px; border-radius: 6px; }
+  .row.selected { outline: 2px solid #1d2430; background: #f2f4f8; }
   .bar { height: 12px; border-radius: 3px; }
   mark { background: #ffe58a; padding: 0 1px; }
   .closest { background: #dbe7ff; }
@@ -136,19 +139,22 @@ function panel() {
 
 function network(withLinks) {
   const links = withLinks ? D.links[state.year] || [] : [];
-  const near = new Set([state.topic]);
-  links.forEach(l => { if (l.a === state.topic) near.add(l.b); if (l.b === state.topic) near.add(l.a); });
-  const focus = withLinks && state.topic !== null && !state.link;
+  const activeLink = withLinks ? state.link : null;
+  const near = new Set(activeLink ? [activeLink.a, activeLink.b] : [state.topic]);
+  if (!activeLink) links.forEach(l => { if (l.a === state.topic) near.add(l.b); if (l.b === state.topic) near.add(l.a); });
+  const focus = withLinks && (state.topic !== null || activeLink !== null);
   const top = new Set([...D.topics].sort((a, b) => shareOf(b, state.year) - shareOf(a, state.year)).map(t => t.id));
   let svg = '<svg viewBox="-30 -50 1060 730">';
   links.forEach((l, i) => {
     const a = byId[l.a], b = byId[l.b];
-    const faded = focus && l.a !== state.topic && l.b !== state.topic;
-    svg += `<line data-link="${i}" x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke-width="${1 + l.w * 14}" opacity="${faded ? .07 : .55}"/>`;
+    const selected = l === activeLink;
+    const faded = activeLink ? !selected : focus && l.a !== state.topic && l.b !== state.topic;
+    svg += `<line data-link="${i}" class="${selected ? "selected" : ""}" x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke-width="${1 + l.w * 14}" opacity="${faded ? .07 : selected ? 1 : .55}"/>`;
   });
   D.topics.forEach(t => {
     const r = 4 + Math.sqrt(shareOf(t, state.year)) * 90;
-    svg += `<circle data-topic="${t.id}" cx="${X(t)}" cy="${Y(t)}" r="${lastR[t.id] ?? r}" data-r="${r}" fill="${color(t)}" opacity="${focus && !near.has(t.id) ? .15 : .8}"><title>${esc(t.name)}</title></circle>`;
+    const selected = activeLink ? (t.id === activeLink.a || t.id === activeLink.b) : t.id === state.topic;
+    svg += `<circle data-topic="${t.id}" class="${selected ? "selected" : ""}" cx="${X(t)}" cy="${Y(t)}" r="${lastR[t.id] ?? r}" data-r="${r}" fill="${color(t)}" opacity="${selected ? 1 : focus && !near.has(t.id) ? .15 : .8}"><title>${esc(t.name)}</title></circle>`;
   });
   D.topics.forEach(t => {
     const labelled = focus ? near.has(t.id) : top.has(t.id) || t.id === state.topic;
@@ -162,16 +168,21 @@ function lifelines() {
   const peak = t => t.share.indexOf(Math.max(...t.share));
   const rows = [...D.topics].sort((a, b) => peak(a) - peak(b));
   const w = 760 / D.years.length, h = 18;
-  let svg = `<svg viewBox="0 0 1000 ${rows.length * h + 30}">`;
+  let svg = `<svg viewBox="0 -2 1000 ${rows.length * h + 32}">`;
+  let outline = "";
   rows.forEach((t, j) => {
     const max = Math.max(...t.share) || 1;
     svg += `<text x="225" y="${j * h + 13}" text-anchor="end">${esc(t.name)}</text>`;
     D.years.forEach((y, i) => {
-      svg += `<rect data-topic="${t.id}" data-year="${y}" x="${232 + i * w}" y="${j * h}" width="${w - 1}" height="${h - 2}" fill="${color(t)}" opacity="${.04 + .96 * t.share[i] / max}" style="cursor:pointer" stroke="${y === state.year ? "#1d2430" : "none"}"><title>${esc(t.name)}, ${y}: ${pct(t.share[i])}</title></rect>`;
+      const x = 232 + i * w, yy = j * h;
+      svg += `<rect data-topic="${t.id}" data-year="${y}" x="${x}" y="${yy}" width="${w - 1}" height="${h - 2}" fill="${color(t)}" opacity="${.04 + .96 * t.share[i] / max}" style="cursor:pointer" stroke="${y === state.year ? "#9aa2b0" : "none"}"><title>${esc(t.name)}, ${y}: ${pct(t.share[i])}</title></rect>`;
+      if (t.id === state.topic && y === state.year) {
+        outline = `<rect class="cell-selected" x="${x}" y="${yy}" width="${w - 1}" height="${h - 2}"/>`;
+      }
     });
   });
   D.years.forEach((y, i) => { if (y % 5 === 0) svg += `<text x="${232 + i * w}" y="${rows.length * h + 16}">${y}</text>`; });
-  return svg + "</svg>";
+  return svg + outline + "</svg>";
 }
 
 function explorer() {
@@ -181,14 +192,15 @@ function explorer() {
     .sort((a, b) => b[1] - a[1]);
   const max = Math.max(...diff.map(d => Math.abs(d[1]))) || 1;
   const list = (title, rows) => `<h3>${title}</h3>` + rows.map(([t, d]) =>
-    `<div class="row" data-topic="${t.id}"><span>${esc(t.name)}</span><span><div class="bar" style="width:${100 * Math.abs(d) / max}%;background:${color(t)}"></div></span><span>${d > 0 ? "+" : ""}${(100 * d).toFixed(1)}</span></div>`).join("");
+    `<div class="row${t.id === state.topic ? " selected" : ""}" data-topic="${t.id}"><span>${esc(t.name)}</span><span><div class="bar" style="width:${100 * Math.abs(d) / max}%;background:${color(t)}"></div></span><span>${d > 0 ? "+" : ""}${(100 * d).toFixed(1)}</span></div>`).join("");
   return list("Grew", diff.slice(0, 8).filter(d => d[1] > 0)) + list("Shrank", diff.slice(-8).reverse().filter(d => d[1] < 0)) +
     '<p class="meta">Change in percentage points.</p>';
 }
 
 function speakers() {
   const cols = D.topics, w = 780 / cols.length, h = 24, top = 130;
-  let svg = `<svg viewBox="0 0 1000 ${top + D.people.length * h}">`;
+  let svg = `<svg viewBox="0 0 1000 ${top + D.people.length * h + 4}">`;
+  let outline = "";
   cols.forEach((t, i) => {
     const x = 205 + i * w + w / 2;
     svg += `<text transform="translate(${x},${top - 8}) rotate(-55)">${esc(t.name)}</text>`;
@@ -197,11 +209,14 @@ function speakers() {
     svg += `<text x="198" y="${top + j * h + 16}" text-anchor="end">${esc(p.name)}</text>`;
     cols.forEach((t, i) => {
       const [own, usual] = p.topics[t.id], d = own - usual;
-      const on = state.person === j && state.topic === t.id;
-      svg += `<rect data-person="${j}" data-topic="${t.id}" x="${205 + i * w}" y="${top + j * h}" width="${w - 2}" height="${h - 2}" fill="${d > 0 ? "#3566c9" : "#d9653b"}" fill-opacity="${Math.min(1, .03 + Math.abs(d) * 12)}" stroke="${on ? "#1d2430" : "#e6e6e1"}" style="cursor:pointer"><title>${esc(p.name)}, ${esc(t.name)}: ${pct(own)} vs ${pct(usual)}</title></rect>`;
+      const x = 205 + i * w, yy = top + j * h;
+      svg += `<rect data-person="${j}" data-topic="${t.id}" x="${x}" y="${yy}" width="${w - 2}" height="${h - 2}" fill="${d > 0 ? "#3566c9" : "#d9653b"}" fill-opacity="${Math.min(1, .03 + Math.abs(d) * 12)}" stroke="#e6e6e1" style="cursor:pointer"><title>${esc(p.name)}, ${esc(t.name)}: ${pct(own)} vs ${pct(usual)}</title></rect>`;
+      if (state.person === j && state.topic === t.id) {
+        outline = `<rect class="cell-selected" x="${x}" y="${yy}" width="${w - 2}" height="${h - 2}"/>`;
+      }
     });
   });
-  return svg + "</svg>";
+  return svg + outline + "</svg>";
 }
 
 function render() {
@@ -223,13 +238,20 @@ function render() {
 document.addEventListener("click", e => {
   if (e.target.dataset.read) return readSpeech(e.target.dataset.read);
   const el = e.target.closest("[data-tab],[data-topic],[data-link]");
-  if (!el) return;
+  if (!el) {
+    if (e.target.closest("#panel, .controls, dialog, nav")) return;
+    if (state.topic !== null || state.link !== null || state.person !== null) {
+      state.topic = null; state.link = null; state.person = null;
+      render();
+    }
+    return;
+  }
   if (el.dataset.tab) { state.tab = el.dataset.tab; state.link = null; }
-  else if (el.dataset.link) state.link = D.links[state.year][el.dataset.link];
+  else if (el.dataset.link) { state.link = D.links[state.year][el.dataset.link]; state.topic = null; }
   else {
     state.topic = +el.dataset.topic; state.link = null;
-    if (el.dataset.person) state.person = +el.dataset.person;
-    if (el.dataset.year) state.year = +el.dataset.year;
+    if (el.dataset.person !== undefined) state.person = +el.dataset.person;
+    if (el.dataset.year !== undefined) state.year = +el.dataset.year;
   }
   render();
 });

@@ -228,7 +228,7 @@ for year in years:
     found.sort(reverse=True, key=lambda x: x[0])
     links[year] = []
     for phi, a, b, s in found[:MAX_LINKS]:
-        examples = [[keep(best[(i, a)]), keep(best[(i, b)])] for i in s[-3:]]
+        examples = [[keep(best[(i, a)]), keep(best[(i, b)])] for i in s[:3]]
         links[year].append({"a": int(a), "b": int(b), "w": round(float(phi), 3), "n": len(s), "ex": examples})
 
 # 6. Speakers: each one's topics compared with colleagues in the same years
