@@ -157,7 +157,7 @@ centres = np.zeros((N_TOPICS, emb.shape[1]))
 for t in shown:
     centres[t] = emb[(chunks.topic == t).values].mean(axis=0)
     centres[t] /= np.linalg.norm(centres[t])
-with open("topics.txt", "w", encoding="utf-8") as f:
+with open(OUT / "topics.txt", "w", encoding="utf-8") as f:
     for t in shown:
         group = chunks[chunks.topic == t]
         f.write(f"\n=== {labels[t]}  ({len(group)} passages)\n")
@@ -166,7 +166,7 @@ with open("topics.txt", "w", encoding="utf-8") as f:
                 f.write(f"  {kind} {r.fit:.2f}: {r.text[:250]}\n")
 
 # 3. Map positions (similar topics close together) and colour families
-xy = MDS(n_components=2, dissimilarity="precomputed", random_state=0).fit_transform(
+xy = MDS(n_components=2, metric="precomputed", init="random", n_init=4, random_state=0).fit_transform(
     np.sqrt(np.clip(2 - 2 * centres[shown] @ centres[shown].T, 0, None)))
 xy = (xy - xy.min(0)) / (xy.max(0) - xy.min(0))
 for _ in range(200):   # push overlapping bubbles apart
@@ -275,10 +275,10 @@ for i, p in passages.items():
     p += [sid, t, closest, hits, int(chunks.at[i, "pos"])]
 
 # 8. One small file per speech, loaded only when someone opens it
-Path("speeches").mkdir(exist_ok=True)
+(OUT / "speeches").mkdir(parents=True, exist_ok=True)
 needed = {p[4] for p in passages.values()}
 for sid, group in chunks[chunks.speech_id.isin(needed)].groupby("speech_id"):
-    Path(f"speeches/{sid}.js").write_text(
+    (OUT / "speeches" / f"{sid}.js").write_text(
         f"window.SPEECHES[{sid}] = {json.dumps(group['text'].fillna('').tolist())};", encoding="utf-8")
 
 data = {
@@ -289,5 +289,5 @@ data = {
                 "hits": all_hits[t], "share": [round(float(v), 5) for v in share[t]]} for i, t in enumerate(shown)],
     "passages": passages, "evidence": evidence, "speakers": speakers, "links": links,
 }
-Path("data.js").write_text("window.DATA = " + json.dumps(data) + ";", encoding="utf-8")
-print(f"Done: {len(shown)} topics, data.js is {Path('data.js').stat().st_size / 1e6:.1f} MB. Now open index.html")
+(OUT / "data.js").write_text("window.DATA = " + json.dumps(data) + ";", encoding="utf-8")
+print(f"Done: {len(shown)} topics, data.js is {(OUT / 'data.js').stat().st_size / 1e6:.1f} MB. Now open app/index.html")

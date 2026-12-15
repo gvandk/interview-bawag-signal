@@ -13,13 +13,13 @@ The interface (`app/index.html`) provides five linked views paired with a year s
 1. **Topic map** — A 2D semantic layout of 22 ECB policy topics grouped into 6 categories. Similar topics sit closer together (positioned via MDS on topic centroid distances); bubble size reflects each topic's share of passages in the selected year. Press **Play** to watch institutional focus shift across crises from 1997 to 2026.
 2. **Lifelines** — A chronological heatmap ordering every topic by its peak year, making long-term waves (euro launch → financial & sovereign debt crises → pandemic → energy/inflation → climate, AI, and digital euro) immediately visible.
 3. **Year explorer** — Surfaces what grew and shrank most in any year compared to the average of the previous three years (in percentage points).
-4. **Speakers** — Compares Executive Board members (with at least 20 solo speeches) against colleagues speaking *in the exact same years*, separating genuine personal focus from era effects. ECB Presidents (Duisenberg, Trichet, Draghi, Lagarde) are marked with a `★`.
-5. **Connections** — A 3-year rolling co-occurrence network linking topics that appear together in the same speeches significantly more often than chance (measured via phi correlation). Clicking any line lists every speech connecting both topics, with dual-topic highlighting.
+4. **Speakers** — Compares Executive Board members (with at least 20 solo speeches) against colleagues speaking *in the exact same years*, separating focus relative to colleagues in the same years from era effects. ECB Presidents (Duisenberg, Trichet, Draghi, Lagarde) are marked with a `★`.
+5. **Connections** — A 3-year rolling co-occurrence network linking topics that appear together in the same speeches more often than chance (measured via phi correlation). Clicking any line lists every speech connecting both topics, with dual-topic highlighting.
 
 ### Traceability & Accessibility
 * **Direct evidence on every click:** Clicking any bubble, heatmap cell, bar, or connection link displays the underlying passages in the sidebar with matched **key terms** and the **most semantically relevant sentence** highlighted.
 * **Full-speech reader:** Every excerpt includes a **Read whole speech** / **Read in speech** button that lazy-loads the complete cleaned speech in a modal, scrolls straight to the passage, and preserves single- or dual-topic highlighting.
-* **Colorblind-safe design:** Uses six distinct hues verified across opacity levels and color-vision deficiencies (deuteranopia, protanopia, tritanopia), paired with solid vs. dashed underline styles for dual-topic text highlights.
+* **Colorblind-safe design:** Uses six distinct hues, paired with solid vs. dashed underline styles for dual-topic text highlights.
 
 ---
 
@@ -48,7 +48,7 @@ The interface (`app/index.html`) provides five linked views paired with a year s
 ## Chunking, Embeddings & Signal Processing
 
 1. **Sentence-aligned chunking (`embed.py`):** Each cleaned speech is split into whole-sentence passages of roughly **150 words** (dropping trailing fragments under 20 words), stored in `app/chunks.csv`. Embedding runs in resumable, MD5-fingerprinted batches of 500 passages.
-2. **Model selection (`compare.py`):** Two compact sentence-embedding models—`all-MiniLM-L6-v2` and `BAAI/bge-small-en-v1.5`—were benchmarked side-by-side on five central-banking queries (results saved in `comparison.txt`). `BAAI/bge-small-en-v1.5` (used with its retrieval query prefix) produced noticeably sharper domain retrieval and was selected for the build pipeline.
+2. **Model selection (`compare.py`):** Two compact sentence-embedding models—`all-MiniLM-L6-v2` and `BAAI/bge-small-en-v1.5`—were compared side-by-side on five central-banking queries (results saved in `comparison.txt`). `BAAI/bge-small-en-v1.5` (used with its retrieval query prefix) performed slightly better in this small informal comparison and was selected for the build pipeline.
 3. **Hybrid topic classification (`build.py`):** Pure embedding similarity can drift on generic central-bank boilerplate, while pure keyword matching misses context. Each passage is therefore assigned to one of **22 curated topics** across 6 groups (plus a hidden `"greetings"` sink to absorb leftover pleasantries) only when **both** conditions hold:
    * Cosine similarity to the topic description is at least **0.63**, **and**
    * The passage contains a topic-specific keyword match (with case-sensitive guards for short acronyms such as `AI`, `PEPP`, `APP`, and `CBDC`).
@@ -119,7 +119,7 @@ If `app/data.js` and `app/speeches/` are already present, simply double-click `a
    # 3. Classify topics, compute connections/speaker baselines, and export app assets
    python build.py
    ```
-   *(Note: `embed.py` runs significantly faster with a CUDA/MPS GPU; on CPU, `bge-small` takes several minutes and saves resumable checkpoints.)*
+   *(Note: `embed.py` runs significantly faster with a CUDA/MPS GPU; on CPU, `bge-small` takes ~1 hour and saves resumable checkpoints.)*
 
 4. **Start the app:**
    Open `app/index.html` in any modern browser.
@@ -129,5 +129,5 @@ If `app/data.js` and `app/speeches/` are already present, simply double-click `a
 ## Design Trade-offs & Limitations
 
 * **Single-label passages:** Each ~150-word passage is assigned to its single highest-scoring topic. Passages bridging two themes (e.g., energy shocks driving inflation) count toward one topic at the passage level, while multi-topic relationships are captured at the speech level in the **Connections** view.
-* **Curated taxonomy vs. unsupervised clustering:** A fixed set of 22 topics was chosen over purely unsupervised clustering so labels stay crisp, interpretable, and stable across 30 years of shifting economic terminology. Topics and keyword rules live in a single block in `build.py` and can be edited and rebuilt in seconds once embeddings are cached.
+* **Curated taxonomy vs. unsupervised clustering:** A fixed set of 22 topics was chosen over purely unsupervised clustering so labels stay crisp, interpretable, and stable across 30 years of shifting economic terminology. Topics and keyword rules live in a single block in `build.py` and can be edited and rebuilt in ~10 minutes once embeddings are cached.
 * **English-only corpus:** Non-English speeches (206 of 2,924 text speeches—mostly German, French, and Spanish) are excluded to keep embeddings and keyword matching consistent.
