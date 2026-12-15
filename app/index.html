@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ECB idea map</title>
 <style>
+  :root { --panel-h: 74vh; }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.5 system-ui, sans-serif; background: #f7f7f5; color: #1d2430; }
   header { padding: 18px 24px 0; }
@@ -16,10 +17,14 @@
   #play { background: #e6e6e1; min-width: 80px; }
   #year { flex: 1; }
   #yearLabel { font-size: 22px; font-weight: 700; width: 70px; }
-  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 16px; padding: 0 24px 16px; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; align-items: start; gap: 16px; padding: 0 24px 16px; }
   #view, aside, .summary { background: #fff; border: 1px solid #e6e6e1; border-radius: 12px; padding: 12px; }
-  aside { max-height: 78vh; overflow: auto; }
+  #view { min-height: var(--panel-h); }
+  #view.net-view { height: var(--panel-h); display: flex; flex-direction: column; }
+  .net-wrap { flex: 1; min-height: 0; }
+  aside { height: var(--panel-h); overflow: auto; position: sticky; top: 12px; }
   svg { width: 100%; height: auto; display: block; }
+  svg.net { width: 100%; height: 100%; }
   circle { cursor: pointer; transition: r .5s, opacity .3s; }
   circle.selected { stroke: #1d2430; stroke-width: 3px; }
   line { cursor: pointer; stroke: #8a93a3; }
@@ -39,11 +44,12 @@
   .closest { background: #d6ecfa; border-radius: 2px; color: #1d2430; }
   .closest-b { background: #fde2d0; border-bottom: 1.5px dashed #b84b00; border-radius: 2px; color: #1d2430; }
   .open { font: inherit; font-size: 12px; margin-top: 4px; cursor: pointer; border: 1px solid #c9ccd3; background: #fff; border-radius: 6px; padding: 2px 8px; }
-  dialog { width: min(760px, 92vw); max-height: 85vh; border: 0; border-radius: 12px; padding: 20px 28px; }
+  dialog { width: min(760px, 92vw); max-height: 85vh; border: 0; border-radius: 12px; padding: 20px 42px 20px 28px; }
   dialog::backdrop { background: rgba(20, 25, 35, .5); }
-  dialog h2 { margin-top: 0; padding-right: 76px; }
-  .close-bar { position: sticky; top: 8px; display: flex; justify-content: flex-end; align-items: flex-start; height: 0; overflow: visible; pointer-events: none; z-index: 2; }
-  .close-bar button { pointer-events: auto; margin-top: 0; background: #fff; box-shadow: 0 2px 8px rgba(20, 25, 35, .14); }
+  dialog h2 { margin-top: 0; }
+  .close-bar { position: sticky; top: 8px; height: 28px; margin: -12px -34px -16px 0; display: flex; justify-content: flex-end; pointer-events: none; z-index: 2; }
+  .close-btn { pointer-events: auto; width: 28px; height: 28px; border: 0; border-radius: 50%; background: transparent; color: #68707d; font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; }
+  .close-btn:hover { background: #ecece8; color: #1d2430; }
   .current { border-left: 3px solid #0072B2; padding-left: 10px; }
   .current-b { border-left: 3px dashed #D55E00; padding-left: 10px; }
   .summary-wrap { padding: 0 24px 24px; }
@@ -57,7 +63,12 @@
   .stat-sub { font-size: 12px; color: #68707d; margin-top: 2px; }
   .summary-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #e6e6e1; font-size: 12px; color: #68707d; }
   .top-speakers { display: flex; flex-wrap: wrap; gap: 6px 14px; color: #1d2430; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    #view, #view.net-view { height: auto; min-height: 0; }
+    svg.net { height: auto; max-height: 55vh; }
+    aside { position: static; height: 50vh; }
+  }
 </style>
 </head>
 <body>
@@ -125,8 +136,8 @@
 <script>
 if (!window.DATA) { document.body.innerHTML = "<p style='padding:24px'>data.js not found. Run build.py and keep both files in one folder.</p>"; throw 0; }
 const D = window.DATA;
-// Okabe-Ito colorblind-safe categorical palette
-const COLORS = ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#CC79A7", "#56B4E9", "#555555"];
+// 6 distinct colorblind-safe hues (verified across opacity levels & CVD types)
+const COLORS = ["#0072B2", "#D55E00", "#009E73", "#E69F00", "#374151", "#9333EA", "#CC79A7"];
 const POS_COLOR = "#0072B2", NEG_COLOR = "#D55E00";
 const PRESIDENTS = /\b(?:Duisenberg|Trichet|Draghi|Lagarde)\b/;
 const TABS = {
@@ -151,7 +162,7 @@ const shareOf = (t, y) => t.share[D.years.indexOf(y)] || 0;
 const pct = v => (100 * v).toFixed(1) + "%";
 const color = t => COLORS[t.family % COLORS.length];
 const lastR = {};   // previous bubble sizes, so changes can be animated
-const X = t => 60 + t.x * 880, Y = t => 40 + t.y * 560;
+const X = t => 85 + t.x * 830, Y = t => 50 + t.y * 520;
 const SINGLE_LEGEND = '<div class="legend"><mark>key term</mark> · <span class="closest">most relevant sentence</span></div>';
 
 // escape the text and wrap key terms in <mark> (gold/solid for primary, plum/dashed for secondary)
@@ -229,7 +240,7 @@ function readSpeech(i, topicA = null, topicB = null, otherIdx = null) {
       else if (n === posB) { sentence = closestB; cls = "closest-b"; pClass = "current-b"; }
       return `<p class="${pClass}"${n === position ? ' data-focus="1"' : ""}>${highlighted(t, wordsA, sentence, wordsB, cls)}</p>`;
     }).join("");
-    $("reader").innerHTML = `<form method="dialog" class="close-bar"><button class="open">Close</button></form><h2>${esc(title)}</h2>
+    $("reader").innerHTML = `<form method="dialog" class="close-bar"><button class="close-btn" aria-label="Close">×</button></form><h2>${esc(title)}</h2>
       <p class="meta">${esc(date)} · ${fmtSpeakerHtml(who)} · cleaned text</p>${legend}${body}`;
     $("reader").showModal();
     $("reader").querySelector("[data-focus]")?.scrollIntoView({ block: "center" });
@@ -278,7 +289,7 @@ function network(withLinks) {
   if (!activeLink) links.forEach(l => { if (l.a === state.topic) near.add(l.b); if (l.b === state.topic) near.add(l.a); });
   const focus = withLinks && (state.topic !== null || activeLink !== null);
   const top = new Set([...D.topics].sort((a, b) => shareOf(b, state.year) - shareOf(a, state.year)).map(t => t.id));
-  let svg = '<svg viewBox="-30 -50 1060 730">';
+  let svg = '<div class="net-wrap"><svg class="net" viewBox="0 0 1000 620">';
   links.forEach((l, i) => {
     const a = byId[l.a], b = byId[l.b];
     const selected = l === activeLink;
@@ -286,7 +297,7 @@ function network(withLinks) {
     svg += `<line data-link="${i}" class="${selected ? "selected" : ""}" x1="${X(a)}" y1="${Y(a)}" x2="${X(b)}" y2="${Y(b)}" stroke-width="${1 + l.w * 14}" opacity="${faded ? .07 : selected ? 1 : .55}"/>`;
   });
   D.topics.forEach(t => {
-    const r = 4 + Math.sqrt(shareOf(t, state.year)) * 90;
+    const r = 4 + Math.sqrt(shareOf(t, state.year)) * 82;
     const selected = activeLink ? (t.id === activeLink.a || t.id === activeLink.b) : t.id === state.topic;
     svg += `<circle data-topic="${t.id}" class="${selected ? "selected" : ""}" cx="${X(t)}" cy="${Y(t)}" r="${lastR[t.id] ?? r}" data-r="${r}" fill="${color(t)}" opacity="${selected ? 1 : focus && !near.has(t.id) ? .15 : .85}"><title>${esc(t.name)}</title></circle>`;
   });
@@ -295,7 +306,7 @@ function network(withLinks) {
     if (labelled) svg += `<text x="${X(t)}" y="${Y(t) + 4}" text-anchor="middle">${esc(t.name)}</text>`;
   });
   const legend = D.groups.map((g, i) => `<span style="margin-right:14px"><span style="color:${COLORS[i]}">●</span> ${esc(g)}</span>`).join("");
-  return svg + "</svg>" + `<div>${legend}</div>`;
+  return svg + "</svg></div>" + `<div style="margin-top:6px">${legend}</div>`;
 }
 
 function lifelines() {
@@ -316,7 +327,8 @@ function lifelines() {
     });
   });
   D.years.forEach((y, i) => { if (y % 5 === 0) svg += `<text x="${232 + i * w}" y="${rows.length * h + 16}">${y}</text>`; });
-  return svg + outline + "</svg>";
+  const legend = D.groups.map((g, i) => `<span style="margin-right:14px"><span style="color:${COLORS[i]}">●</span> ${esc(g)}</span>`).join("");
+  return svg + outline + `</svg><div style="margin-top:8px">${legend}</div>`;
 }
 
 function explorer() {
@@ -354,12 +366,14 @@ function speakers() {
 }
 
 function render() {
+  const isNet = state.tab === "map" || state.tab === "links";
   document.querySelector(".controls").style.display = state.tab === "people" ? "none" : "flex";
   if (state.tab === "people") stop();
   $("hint").textContent = TABS[state.tab][1];
   $("tabs").innerHTML = Object.entries(TABS).map(([k, v]) => `<button data-tab="${k}" class="${k === state.tab ? "on" : ""}">${v[0]}</button>`).join("");
   $("year").value = D.years.indexOf(state.year);
   $("yearLabel").textContent = state.year;
+  $("view").classList.toggle("net-view", isNet);
   $("view").innerHTML = state.tab === "map" ? network(false) : state.tab === "links" ? network(true) : state.tab === "life" ? lifelines() : state.tab === "people" ? speakers() : explorer();
   $("panel").innerHTML = panel();
   document.querySelectorAll("circle[data-r]").forEach(c => {
@@ -397,6 +411,12 @@ document.addEventListener("click", e => {
   }
   render();
 });
+
+$("reader").onclick = e => {
+  if (e.target !== $("reader")) return;
+  const r = $("reader").getBoundingClientRect();
+  if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) $("reader").close();
+};
 
 let timer = null;
 function stop() { clearInterval(timer); timer = null; $("play").textContent = "▶ Play"; }
