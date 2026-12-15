@@ -25,13 +25,13 @@ MAX_LINKS = 20        # links kept per year, so the network stays readable
 MONTHS = "January|February|March|April|May|June|July|August|September|October|November|December"
 HEADER = re.compile(rf"^\s*(?:Speech|Keynote|SPEECH)\b.{{0,500}}?\b\d{{1,2}} (?:{MONTHS}) (?:19|20)\d\d\s*")
 
+OUT = Path("app")
 
 def find(name):
-    for p in (Path(name), Path("clean_run") / name):
+    for p in (OUT / name, Path(name), Path("clean_run") / name):
         if p.exists():
             return p
     raise SystemExit(f"Cannot find {name}")
-
 
 chunks = pd.read_csv(find("chunks.csv"))
 emb = np.load(find("embeddings_bge-small.npy"))

@@ -8,10 +8,10 @@ PREFIX = {"bge-small": "Represent this sentence for searching relevant passages:
 QUERIES = ["climate change risks for banks", "inflation is too high", "digital euro",
            "lending to small businesses", "cyber attacks on the financial system"]
 
-chunks = pd.read_csv("clean_run/chunks.csv")
+chunks = pd.read_csv("app/chunks.csv")
 for name, model_id in MODELS.items():
     model = SentenceTransformer(model_id)
-    emb = np.load(f"clean_run/embeddings_{name}.npy")
+    emb = np.load(f"app/embeddings_{name}.npy")
     for query in QUERIES:
         vector = model.encode(PREFIX.get(name, "") + query, normalize_embeddings=True)
         print(f"\n=== {name}: {query}")

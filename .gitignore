@@ -1,3 +1,9 @@
+*.npy
+parts_*/
+chunks.csv
+all_ECB_speeches*.csv
+clean.csv
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[codz]

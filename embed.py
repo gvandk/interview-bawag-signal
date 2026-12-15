@@ -1,7 +1,7 @@
 """Embed the cleaned speeches with two models.
 
-Run:    python embed_both.py            (expects clean.csv in the same folder)
-Output: clean_run/chunks.csv, embeddings_minilm.npy, embeddings_bge-small.npy
+Run:    python embed.py                 (expects clean.csv in the same folder)
+Output: app/chunks.csv, app/embeddings_minilm.npy, app/embeddings_bge-small.npy
 If interrupted, run it again: finished parts are skipped.
 """
 import hashlib
@@ -14,7 +14,7 @@ import pandas as pd
 from sentence_transformers import SentenceTransformer
 
 INPUT = "clean.csv"
-OUT = Path("clean_run")
+OUT = Path("app")
 MODELS = {"minilm": "all-MiniLM-L6-v2", "bge-small": "BAAI/bge-small-en-v1.5"}
 MAX_WORDS, PART_SIZE, BATCH_SIZE = 150, 500, 16
 
@@ -34,7 +34,7 @@ def split_passages(text):
 
 
 def main():
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     df = pd.read_csv(INPUT)
     chunks = pd.DataFrame([
         {"speech_id": i, "date": s["date"], "speakers": s["speakers"], "title": s["title"], "text": p}
