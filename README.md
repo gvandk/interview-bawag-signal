@@ -13,7 +13,7 @@ The interface (`app/index.html`) provides five linked views paired with a year s
 1. **Topic map** — A 2D semantic layout of 22 ECB policy topics grouped into 6 categories. Similar topics sit closer together (positioned via MDS on topic centroid distances); bubble size reflects each topic's share of passages in the selected year. Press **Play** to watch institutional focus shift across crises from 1997 to 2026.
 2. **Lifelines** — A chronological heatmap ordering every topic by its peak year, making long-term waves (euro launch → financial & sovereign debt crises → pandemic → energy/inflation → climate, AI, and digital euro) immediately visible.
 3. **Year explorer** — Surfaces what grew and shrank most in any year compared to the average of the previous three years (in percentage points).
-4. **Speakers** — Compares Executive Board members (with at least 20 solo speeches) against colleagues speaking *in the exact same years*, separating focus relative to colleagues in the same years from era effects. ECB Presidents (Duisenberg, Trichet, Draghi, Lagarde) are marked with a `★`.
+4. **Speakers** — Compares Executive Board members (with at least 20 solo speeches) against colleagues speaking in the same years, showing each speaker's relative focus while controlling for era effects. ECB Presidents (Duisenberg, Trichet, Draghi, Lagarde) are marked with a `★`.
 5. **Connections** — A 3-year rolling co-occurrence network linking topics that appear together in the same speeches more often than chance (measured via phi correlation). Clicking any line lists every speech connecting both topics, with dual-topic highlighting.
 
 ### Traceability & Accessibility
@@ -90,7 +90,7 @@ If `app/data.js` and `app/speeches/` are already present, simply double-click `a
 
 ### Option 2: Rebuild everything from scratch
 
-1. **Create a virtual environment and install dependencies** (Python 3.10+):
+1. **Create a virtual environment and install dependencies** (Python 3.11+):
    ```bash
    python -m venv .venv
    # Windows:
